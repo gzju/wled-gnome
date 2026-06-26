@@ -10,5 +10,5 @@
   ],
   "settings-schema": "org.gnome.shell.extensions.wled",
   "url": "https://github.com/gzju/wled-gnome",
-  "donations": []
+  "donations": {}
 }

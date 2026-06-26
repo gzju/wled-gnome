@@ -179,6 +179,12 @@ export default class WledExtension extends Extension {
       this._session.abort();
     }
 
+    this._statusItem?.destroy();
+    this._toggleItem?.destroy();
+    this._brightnessLabel?.destroy();
+    this._brightnessSlider?.destroy();
+    this._addressEntry?.destroy();
+
     if (this._indicator) {
       this._indicator.destroy();
       this._indicator = null;
