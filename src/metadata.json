@@ -2,8 +2,13 @@
   "uuid": "wled-control@gzju",
   "name": "WLED Control",
   "description": "Control WLED from GNOME Shell panel",
-  "version": 1,
-  "shell-version": ["48", "49"],
+  "version": 2,
+  "shell-version": [
+    "48",
+    "49",
+    "50"
+  ],
   "settings-schema": "org.gnome.shell.extensions.wled",
-  "url": "https://github.com/gzju/wled-gnome"
+  "url": "https://github.com/gzju/wled-gnome",
+  "donations": []
 }

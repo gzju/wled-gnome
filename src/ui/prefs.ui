@@ -47,51 +47,6 @@
       </object>
     </child>
 
-    <child>
-      <object class="AdwPreferencesGroup" id="controls_group">
-        <property name="title">Controls</property>
 
-        <child>
-          <object class="AdwActionRow">
-            <property name="title">Brightness step</property>
-            <child type="suffix">
-              <object class="GtkSpinButton" id="brightness_step_spin">
-                <property name="numeric">true</property>
-                <property name="adjustment">
-                  <object class="GtkAdjustment">
-                    <property name="lower">1</property>
-                    <property name="upper">64</property>
-                    <property name="step-increment">1</property>
-                    <property name="page-increment">4</property>
-                    <property name="value">16</property>
-                  </object>
-                </property>
-              </object>
-            </child>
-          </object>
-        </child>
-
-        <child>
-          <object class="AdwActionRow">
-            <property name="title">Default preset id</property>
-            <property name="subtitle">0 disables default preset action</property>
-            <child type="suffix">
-              <object class="GtkSpinButton" id="preset_spin">
-                <property name="numeric">true</property>
-                <property name="adjustment">
-                  <object class="GtkAdjustment">
-                    <property name="lower">0</property>
-                    <property name="upper">250</property>
-                    <property name="step-increment">1</property>
-                    <property name="page-increment">10</property>
-                    <property name="value">0</property>
-                  </object>
-                </property>
-              </object>
-            </child>
-          </object>
-        </child>
-      </object>
-    </child>
   </object>
 </interface>

@@ -20,10 +20,7 @@ export default class WledExtension extends Extension {
     this._syncingToggle = false;
     this._syncingBrightness = false;
     this._autoSyncTimeoutId = 0;
-    this._menuOpenSignalId = 0;
-    this._toggleSignalId = 0;
-    this._brightnessSignalId = 0;
-    this._addressActivateSignalId = 0;
+    this._brightnessTimeoutId = 0;
     this._menuOpen = false;
     this._syncInFlight = false;
     this._pollIntervalOpenSec = 2;
@@ -44,13 +41,14 @@ export default class WledExtension extends Extension {
     this._indicator.menu.addMenuItem(this._statusItem);
 
     this._toggleItem = new PopupMenu.PopupSwitchMenuItem('Power', false);
-    this._toggleSignalId =
-        this._toggleItem.connect('toggled', async (_item, state) => {
+    this._toggleItem.connectObject(
+        'toggled', async (_item, state) => {
           if (this._syncingToggle) {
             return;
           }
           await this._setState({on: state});
-        });
+        },
+        this);
     this._indicator.menu.addMenuItem(this._toggleItem);
 
     const brightnessSliderItem = new PopupMenu.PopupBaseMenuItem({
@@ -66,10 +64,8 @@ export default class WledExtension extends Extension {
 
     this._brightnessSlider = new Slider.Slider(this._state.bri / 255);
     this._brightnessSlider.width = 140;
-    brightnessSliderItem.add_child(this._brightnessSlider);
-
-    this._brightnessSignalId =
-        this._brightnessSlider.connect('notify::value', () => {
+    this._brightnessSlider.connectObject(
+        'notify::value', () => {
           if (!this._isActive || !this._brightnessSlider ||
               this._syncingBrightness) {
             return;
@@ -80,7 +76,8 @@ export default class WledExtension extends Extension {
           this._state.bri = bri;
           this._updateBrightnessLabel();
           this._queueBrightnessApply(bri);
-        });
+        },
+        this);
     this._indicator.menu.addMenuItem(brightnessSliderItem);
 
     this._indicator.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
@@ -120,10 +117,11 @@ export default class WledExtension extends Extension {
       x_expand: true,
       style_class: 'wled-url-entry',
     });
-    this._addressActivateSignalId =
-        this._addressEntry.clutter_text.connect('activate', () => {
+    this._addressEntry.clutter_text.connectObject(
+        'activate', () => {
           this._saveAddressAndRefresh().catch(logError);
-        });
+        },
+        this);
     entryItem.add_child(this._addressEntry);
     addressSubMenu.menu.addMenuItem(entryItem);
 
@@ -137,8 +135,8 @@ export default class WledExtension extends Extension {
 
     Main.panel.addToStatusArea(this.uuid, this._indicator);
 
-    this._menuOpenSignalId =
-        this._indicator.menu.connect('open-state-changed', (_menu, isOpen) => {
+    this._indicator.menu.connectObject(
+        'open-state-changed', (_menu, isOpen) => {
           this._menuOpen = isOpen;
           const nextInterval =
               isOpen ? this._pollIntervalOpenSec : this._pollIntervalClosedSec;
@@ -147,7 +145,8 @@ export default class WledExtension extends Extension {
           if (isOpen) {
             this._refreshStateSafe().catch(logError);
           }
-        });
+        },
+        this);
 
     this._refreshState().catch(error => {
       this._setOfflineStatus('WLED: offline');
@@ -158,55 +157,26 @@ export default class WledExtension extends Extension {
   }
 
   disable() {
-    this._isActive = false;
-
-    if (this._menuOpenSignalId && this._indicator?.menu) {
-      this._indicator.menu.disconnect(this._menuOpenSignalId);
-      this._menuOpenSignalId = 0;
-    }
-
-    if (this._toggleSignalId && this._toggleItem) {
-      this._toggleItem.disconnect(this._toggleSignalId);
-      this._toggleSignalId = 0;
-    }
-
-    if (this._brightnessSignalId && this._brightnessSlider) {
-      this._brightnessSlider.disconnect(this._brightnessSignalId);
-      this._brightnessSignalId = 0;
-    }
-
-    if (this._addressActivateSignalId && this._addressEntry?.clutter_text) {
-      this._addressEntry.clutter_text.disconnect(this._addressActivateSignalId);
-      this._addressActivateSignalId = 0;
-    }
-
+    // Remove timeouts first, before any other teardown.
     if (this._autoSyncTimeoutId) {
       GLib.Source.remove(this._autoSyncTimeoutId);
       this._autoSyncTimeoutId = 0;
     }
 
+    if (this._brightnessTimeoutId) {
+      GLib.Source.remove(this._brightnessTimeoutId);
+      this._brightnessTimeoutId = 0;
+    }
+
+    this._isActive = false;
+
+    this._indicator?.menu?.disconnectObject(this);
+    this._toggleItem?.disconnectObject(this);
+    this._brightnessSlider?.disconnectObject(this);
+    this._addressEntry?.clutter_text?.disconnectObject(this);
+
     if (this._session) {
       this._session.abort();
-    }
-
-    if (this._statusItem) {
-      this._statusItem.destroy();
-    }
-
-    if (this._toggleItem) {
-      this._toggleItem.destroy();
-    }
-
-    if (this._brightnessLabel) {
-      this._brightnessLabel.destroy();
-    }
-
-    if (this._brightnessSlider) {
-      this._brightnessSlider.destroy();
-    }
-
-    if (this._addressEntry) {
-      this._addressEntry.destroy();
     }
 
     if (this._indicator) {
@@ -225,11 +195,6 @@ export default class WledExtension extends Extension {
     this._settings = null;
     this._session = null;
     this._state = null;
-
-    if (this._brightnessTimeoutId) {
-      GLib.Source.remove(this._brightnessTimeoutId);
-      this._brightnessTimeoutId = 0;
-    }
   }
 
   _baseUrl() {

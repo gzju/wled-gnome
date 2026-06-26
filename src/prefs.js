@@ -23,18 +23,6 @@ export default class WledPreferences extends ExtensionPreferences {
       settings.set_int('request-timeout-ms', spin.get_value_as_int());
     });
 
-    const briStepSpin = builder.get_object('brightness_step_spin');
-    briStepSpin.set_value(settings.get_int('brightness-step'));
-    briStepSpin.connect('value-changed', spin => {
-      settings.set_int('brightness-step', spin.get_value_as_int());
-    });
-
-    const presetSpin = builder.get_object('preset_spin');
-    presetSpin.set_value(settings.get_int('default-preset'));
-    presetSpin.connect('value-changed', spin => {
-      settings.set_int('default-preset', spin.get_value_as_int());
-    });
-
     window.set_search_enabled(true);
   }
 }
