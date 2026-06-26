@@ -1,0 +1,7 @@
+.wled-indicator-label {
+    font-weight: 600;
+}
+
+.wled-indicator-error {
+    color: #c01c28;
+}

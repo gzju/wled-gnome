@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.wled" path="/org/gnome/shell/extensions/wled/">
+    <key name="wled-url" type="s">
+      <default>'http://wled.local'</default>
+      <summary>Base URL of the WLED device</summary>
+      <description>Use the full base URL including protocol. Example: http://192.168.1.50</description>
+    </key>
+
+    <key name="request-timeout-ms" type="i">
+      <default>3000</default>
+      <range min="500" max="20000"/>
+      <summary>HTTP request timeout in milliseconds</summary>
+      <description>Maximum time to wait before the extension marks a request as failed.</description>
+    </key>
+
+    <key name="brightness-step" type="i">
+      <default>16</default>
+      <range min="1" max="64"/>
+      <summary>Brightness step for +/- actions</summary>
+      <description>Increment applied when using Brightness + and Brightness - in the panel menu.</description>
+    </key>
+
+    <key name="default-preset" type="i">
+      <default>0</default>
+      <range min="0" max="250"/>
+      <summary>Default preset to apply from panel menu</summary>
+      <description>If 0, no preset is applied. Otherwise this preset id is sent to WLED.</description>
+    </key>
+  </schema>
+</schemalist>
